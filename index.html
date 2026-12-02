@@ -124,11 +124,16 @@ h2::before{content:"";width:3px;height:14px;border-radius:2px;background:var(--g
 .row small{color:var(--mut)}
 .item{padding:10px 0;border-bottom:1px solid var(--bd)}
 .item:last-child{border-bottom:0}
+.boxh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.boxh h2{margin:0}
+.sec.sm{min-height:34px;padding:6px 11px;font-size:11.5px}
 .foot{margin:6px 0 0;text-align:center;font-size:10.5px;color:var(--mut);line-height:1.6}
 .foot b{display:block;color:var(--head);font-weight:600;letter-spacing:.04em}
 @media (max-width:400px){.two{grid-template-columns:1fr}.tag span{display:none}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation-duration:1.5s!important}}
 </style>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
 </head>
 <body>
 <header class="top"><div class="wrap">
@@ -212,12 +217,12 @@ h2::before{content:"";width:3px;height:14px;border-radius:2px;background:var(--g
 <!-- TAB: REKAP HARIAN -->
 <div class="pane" id="pane-r">
   <div class="box">
-    <h2>Total per hari</h2>
+    <div class="boxh"><h2>Total per hari</h2><button class="sec sm" id="pdf1" type="button"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="M7 10l5 5 5-5"/><path d="M5 20h14"/></svg>Unduh PDF</button></div>
     <div class="mut" style="margin-bottom:6px">Ketuk satu tanggal untuk melihat rinciannya.</div>
     <div id="harian"><span class="mut">Belum dimuat.</span></div>
   </div>
   <div class="box">
-    <h2 id="detJudul">Rincian</h2>
+    <div class="boxh"><h2 id="detJudul">Rincian</h2><button class="sec sm" id="pdf2" type="button"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="M7 10l5 5 5-5"/><path d="M5 20h14"/></svg>Unduh PDF</button></div>
     <div class="two" style="margin-bottom:8px;grid-template-columns:1fr auto">
       <input type="date" id="r_tgl" aria-label="Tanggal rincian">
       <button class="sec" id="r_btn" type="button">Lihat</button>
@@ -272,6 +277,7 @@ async function api(data){
   return j;
 }
 
+let LAST=null;
 function mk(tag,txt,css){const e=document.createElement(tag);if(txt!=null)e.textContent=txt;if(css)e.style.cssText=css;return e}
 
 // Ringkasan: saldo, total hari ini, total harian, rincian satu tanggal
@@ -279,7 +285,7 @@ async function muat(tgl){
   if(!$("pin").value){say("sumMsg","Isi PIN dulu untuk melihat saldo.","bad");return}
   say("sumMsg","Memuat…");
   try{
-    const j=await api({aksi:"ringkasan",tanggal:tgl||$("r_tgl").value||hariIniLokal()});
+    const j=await api({aksi:"ringkasan",tanggal:tgl||$("r_tgl").value||hariIniLokal()});LAST=j;
     $("saldo").textContent=rp(j.saldo);$("saldo").classList.toggle("neg",j.saldo<0);
     $("masuk").textContent=rp(j.masuk);$("keluar").textContent=rp(j.keluar);
     $("hariini").textContent=rp(j.totalHariIni);
@@ -311,6 +317,52 @@ async function muat(tgl){
 $("reload").onclick=()=>muat();
 $("r_btn").onclick=()=>muat($("r_tgl").value);
 if($("pin").value&&!API_URL.startsWith("PASTE"))muat();
+
+// ---------- Unduh PDF ----------
+function pdfLap(judul,sub,ringkas,kolom,baris,foot,align,namaFile){
+  const J=window.jspdf;
+  if(!J||!J.jsPDF){say("sumMsg","Library PDF belum termuat. Cek koneksi internet lalu coba lagi.","bad");return}
+  const doc=new J.jsPDF({unit:"mm",format:"a4"}),W=doc.internal.pageSize.getWidth(),H=doc.internal.pageSize.getHeight();
+  try{doc.addImage(document.querySelector(".logo").src,"PNG",14,10,26.4,14)}catch(e){}
+  doc.setFont("helvetica","bold");doc.setFontSize(14);doc.setTextColor(32,97,65);doc.text(judul,W-14,17,{align:"right"});
+  doc.setFont("helvetica","normal");doc.setFontSize(9);doc.setTextColor(110);doc.text(sub,W-14,22.5,{align:"right"});
+  doc.setDrawColor(241,164,22);doc.setLineWidth(.7);doc.line(14,28,W-14,28);
+  let y=35;
+  if(ringkas.length){
+    doc.setFontSize(9.5);
+    ringkas.forEach(([k,v],i)=>{doc.setTextColor(110);doc.text(k,14,y+i*5.5);doc.setTextColor(30);doc.setFont("helvetica","bold");doc.text(v,70,y+i*5.5);doc.setFont("helvetica","normal")});
+    y+=ringkas.length*5.5+3;
+  }
+  const cs={};align.forEach((a,i)=>{if(a)cs[i]={halign:a}});
+  doc.autoTable({startY:y,head:[kolom],body:baris,foot:foot?[foot.map((c,i)=>({content:c,styles:{halign:align[i]||"left"}}))]:undefined,columnStyles:cs,theme:"grid",
+    styles:{font:"helvetica",fontSize:8.5,cellPadding:2.2,lineColor:[210,206,195],lineWidth:.15,textColor:[30,43,36]},
+    headStyles:{fillColor:[32,97,65],textColor:255,halign:"center"},
+    footStyles:{fillColor:[226,239,218],textColor:[15,54,36],fontStyle:"bold"},
+    alternateRowStyles:{fillColor:[247,246,242]},margin:{left:14,right:14,bottom:16}});
+  const n=doc.getNumberOfPages();
+  for(let p=1;p<=n;p++){doc.setPage(p);doc.setFontSize(8);doc.setTextColor(130);
+    doc.text("Aromanis · Gula baik untuk maniskan hidupmu",14,H-8);doc.text("Halaman "+p+" / "+n,W-14,H-8,{align:"right"})}
+  doc.save(namaFile);
+}
+const cetak=()=>{const d=new Date();return "Dicetak "+d.toLocaleDateString("id-ID")+" "+d.toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"})};
+
+$("pdf1").onclick=()=>{
+  if(!LAST){say("sumMsg","Muat data dulu (isi PIN, lalu Muat ulang).","bad");return}
+  const j=LAST,tot=j.harian.reduce((a,d)=>a+d.total,0),trx=j.harian.reduce((a,d)=>a+d.jumlah,0);
+  pdfLap("Rekap Pengeluaran Harian",cetak(),
+    [["Total saldo masuk",rp(j.masuk)],["Total pengeluaran",rp(j.keluar)],["Sisa saldo",rp(j.saldo)]],
+    ["Tanggal","Jumlah transaksi","Total pengeluaran"],
+    j.harian.map(d=>[tglId(d.tanggal),String(d.jumlah),rp(d.total)]),
+    ["TOTAL",String(trx),rp(tot)],["center","center","right"],"Rekap-Harian-"+hariIniLokal()+".pdf");
+};
+$("pdf2").onclick=()=>{
+  if(!LAST){say("sumMsg","Muat data dulu (isi PIN, lalu Muat ulang).","bad");return}
+  const j=LAST,tot=j.items.reduce((a,i)=>a+i.jumlah,0);
+  pdfLap("Rincian Pengeluaran "+tglId(j.tanggal),cetak(),[],
+    ["Deskripsi","Kategori","Vendor","Metode","No. nota","Oleh","Jumlah"],
+    j.items.length?j.items.map(i=>[i.deskripsi||"",i.kategori||"",i.vendor||"",i.metode||"",i.nota||"",i.oleh||"",rp(i.jumlah)]):[["Tidak ada pengeluaran pada tanggal ini","","","","","",""]],
+    ["TOTAL","","","","","",rp(tot)],[null,null,null,null,null,null,"right"],"Rincian-"+j.tanggal+".pdf");
+};
 
 // Foto nota
 function toBase64Jpeg(file){return new Promise((ok,no)=>{
