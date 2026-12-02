@@ -231,7 +231,7 @@ h2::before{content:"";width:3px;height:14px;border-radius:2px;background:var(--g
   </div>
 </div>
 
-<p class="foot"><b>AROMANIS</b>By Septia Rosalia@2026</p>
+<p class="foot"><b>AROMANIS</b>Gula baik untuk maniskan hidupmu</p>
 </main>
 <script>
 const API_URL = "https://script.google.com/macros/s/AKfycbzrVCY88dM9IuoT6-JfB78aMpiBCsYjDTooTbyzOhePcE0yk6eOnuMcGphJYBVUoMg4/exec";
@@ -359,7 +359,7 @@ $("pdf2").onclick=()=>{
   if(!LAST){say("sumMsg","Muat data dulu (isi PIN, lalu Muat ulang).","bad");return}
   const j=LAST,tot=j.items.reduce((a,i)=>a+i.jumlah,0);
   pdfLap("Rincian Pengeluaran "+tglId(j.tanggal),cetak(),
-    [["Total saldo masuk",rp(j.masuk)],["Total pengeluaran (semua tanggal)",rp(j.keluar)],["Pengeluaran "+tglId(j.tanggal),rp(tot)],["SISA SALDO",rp(j.saldo)]],
+    [["Total saldo masuk",rp(j.masuk)],["Pengeluaran "+tglId(j.tanggal),rp(tot)],["SISA SALDO",rp(j.saldo)]],
     ["Deskripsi","Kategori","Vendor","Metode","No. nota","Oleh","Jumlah"],
     j.items.length?j.items.map(i=>[i.deskripsi||"",i.kategori||"",i.vendor||"",i.metode||"",i.nota||"",i.oleh||"",rp(i.jumlah)]):[["Tidak ada pengeluaran pada tanggal ini","","","","","",""]],
     ["TOTAL","","","","","",rp(tot)],[null,null,null,null,null,null,"right"],"Rincian-"+j.tanggal+".pdf");
