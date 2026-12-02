@@ -126,7 +126,22 @@ h2::before{content:"";width:3px;height:14px;border-radius:2px;background:var(--g
 .item:last-child{border-bottom:0}
 .boxh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
 .boxh h2{margin:0}
-.sec.sm{min-height:34px;padding:6px 11px;font-size:11.5px}
+.sec.sm{min-height:34px;padding:6px 11px;font-size:11.5px;white-space:nowrap;flex:none}
+.boxh h2{min-width:0}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-bottom:12px;background:var(--card);border:1px solid var(--bd);padding:3px;border-radius:12px}
+.seg button{min-height:36px;border:0;border-radius:9px;background:transparent;color:var(--mut);font:600 12px Inter,system-ui,sans-serif;cursor:pointer;transition:background .15s,color .15s}
+.seg button.on{background:var(--btn);color:var(--btn-tx)}
+.mini{display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:8px;margin-bottom:10px}
+.mini div{background:var(--field);border:1px solid var(--bd);border-radius:10px;padding:8px 10px;min-width:0}
+.mini small{display:block;color:var(--mut);font-size:10.5px}
+.mini b{font-size:13px;overflow-wrap:anywhere}
+.subh{margin:14px 0 4px;font-size:10.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--head)}
+.kat{padding:7px 0}
+.kat .t{display:flex;justify-content:space-between;gap:10px}
+.kat .bar{height:5px;border-radius:3px;background:var(--field);margin-top:5px;overflow:hidden}
+.kat .bar i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,var(--green2),var(--gold))}
+.dgrp{margin:12px 0 2px;font-size:11px;font-weight:700;color:var(--head)}
+[hidden]{display:none!important}
 .foot{margin:6px 0 0;text-align:center;font-size:10.5px;color:var(--mut);line-height:1.6}
 .foot b{display:block;color:var(--head);font-weight:600;letter-spacing:.04em}
 @media (max-width:400px){.two{grid-template-columns:1fr}.tag span{display:none}}
@@ -216,6 +231,13 @@ h2::before{content:"";width:3px;height:14px;border-radius:2px;background:var(--g
 
 <!-- TAB: REKAP HARIAN -->
 <div class="pane" id="pane-r">
+  <div class="seg" id="rmode">
+    <button type="button" data-m="h" class="on">Harian</button>
+    <button type="button" data-m="b">Bulanan</button>
+    <button type="button" data-m="g">Rentang</button>
+  </div>
+
+  <div id="mode-h">
   <div class="box">
     <div class="boxh"><h2>Total per hari</h2><button class="sec sm" id="pdf1" type="button"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="M7 10l5 5 5-5"/><path d="M5 20h14"/></svg>Unduh PDF</button></div>
     <div class="mut" style="margin-bottom:6px">Ketuk satu tanggal untuk melihat rinciannya.</div>
@@ -229,9 +251,42 @@ h2::before{content:"";width:3px;height:14px;border-radius:2px;background:var(--g
     </div>
     <div id="detail"></div>
   </div>
+
+  </div>
+
+  <div id="mode-b" hidden>
+    <div class="box">
+      <div class="boxh"><h2>Total per bulan</h2></div>
+      <div class="mut" style="margin-bottom:6px">Ketuk satu bulan untuk melihat rinciannya.</div>
+      <div id="bulanan"><span class="mut">Belum dimuat.</span></div>
+    </div>
+    <div class="box">
+      <div class="boxh"><h2 id="bJudul">Rincian bulan</h2><button class="sec sm" id="pdf3" type="button"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="M7 10l5 5 5-5"/><path d="M5 20h14"/></svg>Unduh PDF</button></div>
+      <div class="two" style="grid-template-columns:1fr auto;margin-bottom:10px">
+        <select id="b_bln" aria-label="Pilih bulan"></select>
+        <button class="sec" id="b_btn" type="button">Lihat</button>
+      </div>
+      <div class="msg" id="b_msg"></div>
+      <div id="bDetail"></div>
+    </div>
+  </div>
+
+  <div id="mode-g" hidden>
+    <div class="box">
+      <div class="boxh"><h2 id="gJudul">Rentang tanggal</h2><button class="sec sm" id="pdf4" type="button"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="M7 10l5 5 5-5"/><path d="M5 20h14"/></svg>Unduh PDF</button></div>
+      <div class="chips" id="gQuick" style="margin-bottom:12px"></div>
+      <div class="two">
+        <div><label for="g_dari">Dari</label><input type="date" id="g_dari"></div>
+        <div><label for="g_sampai">Sampai</label><input type="date" id="g_sampai"></div>
+      </div>
+      <button class="go" id="g_btn" type="button" style="margin-top:12px;width:100%">Tampilkan</button>
+      <div class="msg" id="g_msg" style="margin-top:8px"></div>
+      <div id="gDetail"></div>
+    </div>
+  </div>
 </div>
 
-<p class="foot"><b>AROMANIS</b>@septiarosalia2026</p>
+<p class="foot"><b>AROMANIS</b>Gula baik untuk maniskan hidupmu</p>
 </main>
 <script>
 const API_URL = "https://script.google.com/macros/s/AKfycbzrVCY88dM9IuoT6-JfB78aMpiBCsYjDTooTbyzOhePcE0yk6eOnuMcGphJYBVUoMg4/exec";
@@ -288,7 +343,7 @@ async function muat(tgl){
     const j=await api({aksi:"ringkasan",tanggal:tgl||$("r_tgl").value||hariIniLokal()});LAST=j;
     $("saldo").textContent=rp(j.saldo);$("saldo").classList.toggle("neg",j.saldo<0);
     $("masuk").textContent=rp(j.masuk);$("keluar").textContent=rp(j.keluar);
-    $("hariini").textContent=rp(j.totalHariIni);
+    $("hariini").textContent=rp(j.totalHariIni);renderBulanan(j.bulanan||[]);
     say("sumMsg","");
 
     const h=$("harian");h.textContent="";
@@ -319,7 +374,7 @@ $("r_btn").onclick=()=>muat($("r_tgl").value);
 if($("pin").value&&!API_URL.startsWith("PASTE"))muat();
 
 // ---------- Unduh PDF ----------
-function pdfLap(judul,sub,ringkas,kolom,baris,foot,align,namaFile){
+function pdfLap(judul,sub,ringkas,kolom,baris,foot,align,namaFile,extra){
   const J=window.jspdf;
   if(!J||!J.jsPDF){say("sumMsg","Library PDF belum termuat. Cek koneksi internet lalu coba lagi.","bad");return}
   const doc=new J.jsPDF({unit:"mm",format:"a4"}),W=doc.internal.pageSize.getWidth(),H=doc.internal.pageSize.getHeight();
@@ -333,12 +388,19 @@ function pdfLap(judul,sub,ringkas,kolom,baris,foot,align,namaFile){
     ringkas.forEach(([k,v],i)=>{doc.setTextColor(110);doc.text(k,14,y+i*5.5);doc.setTextColor(30);doc.setFont("helvetica","bold");doc.text(v,70,y+i*5.5);doc.setFont("helvetica","normal")});
     y+=ringkas.length*5.5+3;
   }
-  const cs={};align.forEach((a,i)=>{if(a)cs[i]={halign:a}});
-  doc.autoTable({startY:y,head:[kolom],body:baris,foot:foot?[foot.map((c,i)=>({content:c,styles:{halign:align[i]||"left"}}))]:undefined,columnStyles:cs,theme:"grid",
-    styles:{font:"helvetica",fontSize:8.5,cellPadding:2.2,lineColor:[210,206,195],lineWidth:.15,textColor:[30,43,36]},
-    headStyles:{fillColor:[32,97,65],textColor:255,halign:"center"},
-    footStyles:{fillColor:[226,239,218],textColor:[15,54,36],fontStyle:"bold"},
-    alternateRowStyles:{fillColor:[247,246,242]},margin:{left:14,right:14,bottom:16}});
+  const tabel=t=>{
+    const cs={};t.align.forEach((a,i)=>{if(a)cs[i]={halign:a}});
+    doc.autoTable({startY:y,head:[t.kolom],body:t.baris,
+      foot:t.foot?[t.foot.map((c,i)=>({content:c,styles:{halign:t.align[i]||"left"}}))]:undefined,columnStyles:cs,theme:"grid",
+      styles:{font:"helvetica",fontSize:8.5,cellPadding:2.2,lineColor:[210,206,195],lineWidth:.15,textColor:[30,43,36]},
+      headStyles:{fillColor:[32,97,65],textColor:255,halign:"center"},
+      footStyles:{fillColor:[226,239,218],textColor:[15,54,36],fontStyle:"bold"},
+      alternateRowStyles:{fillColor:[247,246,242]},margin:{left:14,right:14,bottom:16}});
+    y=doc.lastAutoTable.finalY+8;
+  };
+  const jdl=teks=>{if(y>H-40){doc.addPage();y=20}doc.setFont("helvetica","bold");doc.setFontSize(10);doc.setTextColor(32,97,65);doc.text(teks,14,y);doc.setFont("helvetica","normal");y+=3};
+  if(extra){jdl(extra.judul);tabel(extra);jdl("Rincian transaksi")}
+  tabel({kolom,baris,foot,align});
   const n=doc.getNumberOfPages();
   for(let p=1;p<=n;p++){doc.setPage(p);doc.setFontSize(8);doc.setTextColor(130);
     doc.text("Aromanis · Gula baik untuk maniskan hidupmu",14,H-8);doc.text("Halaman "+p+" / "+n,W-14,H-8,{align:"right"})}
@@ -364,6 +426,111 @@ $("pdf2").onclick=()=>{
     j.items.length?j.items.map(i=>[i.deskripsi||"",i.kategori||"",i.vendor||"",i.metode||"",i.nota||"",i.oleh||"",rp(i.jumlah)]):[["Tidak ada pengeluaran pada tanggal ini","","","","","",""]],
     ["TOTAL","","","","","",rp(tot)],[null,null,null,null,null,null,"right"],"Rincian-"+j.tanggal+".pdf");
 };
+
+// ---------- Rekap bulanan & rentang tanggal ----------
+const BLN=["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
+const bulanId=b=>BLN[+b.slice(5,7)-1]+" "+b.slice(0,4);
+const akhirBulan=b=>b+"-"+String(new Date(+b.slice(0,4),+b.slice(5,7),0).getDate()).padStart(2,"0");
+const addDays=(s,n)=>{const d=new Date(s+"T00:00:00");d.setDate(d.getDate()+n);return new Date(d-d.getTimezoneOffset()*60000).toISOString().slice(0,10)};
+const LASTR={b:null,g:null};
+function kpi(j){$("saldo").textContent=rp(j.saldo);$("saldo").classList.toggle("neg",j.saldo<0);
+  $("masuk").textContent=rp(j.masuk);$("keluar").textContent=rp(j.keluar);$("hariini").textContent=rp(j.totalHariIni)}
+function perKategori(items){const m={};items.forEach(i=>{const k=i.kategori||"Tanpa kategori";m[k]=m[k]||{kategori:k,jumlah:0,total:0};m[k].jumlah++;m[k].total+=i.jumlah});
+  return Object.values(m).sort((a,b)=>b.total-a.total)}
+
+function renderBulanan(arr){
+  const h=$("bulanan");h.textContent="";
+  if(!arr.length)h.appendChild(mk("span","Belum ada pengeluaran.","color:var(--mut)"));
+  arr.forEach(m=>{
+    const r=mk("div");r.className="row";
+    const l=mk("div");l.appendChild(mk("b",bulanId(m.bulan)));l.appendChild(mk("br"));l.appendChild(mk("small",m.jumlah+" transaksi"));
+    r.appendChild(l);r.appendChild(mk("b",rp(m.total)));
+    r.onclick=()=>{$("b_bln").value=m.bulan;lihatBulan();$("bJudul").scrollIntoView({behavior:"smooth"})};
+    h.appendChild(r);
+  });
+  const cur=hariIniLokal().slice(0,7),set=new Set(arr.map(m=>m.bulan));set.add(cur);
+  const sel=$("b_bln"),old=sel.value;sel.textContent="";
+  [...set].sort().reverse().forEach(b=>{const o=document.createElement("option");o.value=b;o.textContent=bulanId(b);sel.appendChild(o)});
+  sel.value=set.has(old)?old:cur;
+}
+
+function renderRincian(el,j){
+  el.textContent="";
+  const items=j.items||[],tot=items.reduce((a,i)=>a+i.jumlah,0),hari=new Set(items.map(i=>i.tanggal)).size;
+  const mini=mk("div");mini.className="mini";
+  [["Total pengeluaran",rp(tot)],["Transaksi",String(items.length)],["Hari aktif",String(hari)]].forEach(([k,v])=>{
+    const d=mk("div");d.appendChild(mk("small",k));d.appendChild(mk("b",v));mini.appendChild(d)});
+  el.appendChild(mini);
+  if(!items.length){el.appendChild(mk("span","Tidak ada pengeluaran pada periode ini.","color:var(--mut)"));return}
+  const t1=mk("div","Per kategori");t1.className="subh";el.appendChild(t1);
+  perKategori(items).forEach(k=>{
+    const d=mk("div");d.className="kat";
+    const t=mk("div");t.className="t";
+    const l=mk("span",k.kategori+" ");l.appendChild(mk("small","· "+k.jumlah+"x","color:var(--mut)"));
+    t.appendChild(l);t.appendChild(mk("b",rp(k.total)));d.appendChild(t);
+    const bar=mk("div");bar.className="bar";bar.appendChild(mk("i",null,"width:"+Math.max(2,Math.round(k.total/tot*100))+"%"));d.appendChild(bar);
+    el.appendChild(d);
+  });
+  const t2=mk("div","Semua transaksi");t2.className="subh";el.appendChild(t2);
+  let cur="";
+  items.forEach(it=>{
+    if(it.tanggal!==cur){cur=it.tanggal;const g=mk("div",tglId(cur));g.className="dgrp";el.appendChild(g)}
+    const d=mk("div");d.className="item";
+    const top=mk("div",null,"display:flex;justify-content:space-between;gap:10px");
+    top.appendChild(mk("span",it.deskripsi));top.appendChild(mk("b",rp(it.jumlah)));
+    d.appendChild(top);
+    d.appendChild(mk("small",[it.kategori,it.vendor,it.metode,it.nota,it.oleh].filter(Boolean).join(" · "),"color:var(--mut)"));
+    el.appendChild(d);
+  });
+}
+
+async function muatRentang(dari,sampai,key){
+  const msg=key+"_msg";
+  if(!$("pin").value){say(msg,"Isi PIN dulu.","bad");return}
+  say(msg,"Memuat…");
+  try{
+    const j=await api({aksi:"ringkasan",dari:dari,sampai:sampai});
+    LASTR[key]=j;kpi(j);say(msg,"");
+    renderRincian($(key==="b"?"bDetail":"gDetail"),j);
+    $(key==="b"?"bJudul":"gJudul").textContent=key==="b"?"Rincian "+bulanId(dari.slice(0,7)):"Rentang "+tglId(dari)+" – "+tglId(sampai);
+  }catch(err){say(msg,"Gagal memuat: "+err.message,"bad")}
+}
+const lihatBulan=()=>{const b=$("b_bln").value;if(b)muatRentang(b+"-01",akhirBulan(b),"b")};
+const lihatRentang=()=>{const a=$("g_dari").value,z=$("g_sampai").value;
+  if(!a||!z){say("g_msg","Isi tanggal Dari dan Sampai.","bad");return}
+  if(a>z){say("g_msg","Tanggal Dari tidak boleh setelah Sampai.","bad");return}
+  muatRentang(a,z,"g")};
+
+document.querySelectorAll("#rmode button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll("#rmode button").forEach(x=>x.classList.toggle("on",x===b));
+  ["h","b","g"].forEach(k=>$("mode-"+k).hidden=k!==b.dataset.m);
+  if(b.dataset.m==="b")lihatBulan();
+});
+$("b_btn").onclick=lihatBulan;$("b_bln").onchange=lihatBulan;$("g_btn").onclick=lihatRentang;
+
+(()=>{const h=hariIniLokal();$("g_dari").value=h.slice(0,7)+"-01";$("g_sampai").value=h;
+  const pre=[["7 hari terakhir",()=>[addDays(h,-6),h]],["30 hari terakhir",()=>[addDays(h,-29),h]],
+    ["Bulan ini",()=>[h.slice(0,7)+"-01",h]],
+    ["Bulan lalu",()=>{const d=new Date(+h.slice(0,4),+h.slice(5,7)-2,1),b=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");return[b+"-01",akhirBulan(b)]}]];
+  pre.forEach(([t,f])=>chip("gQuick",t,btn=>{const [a,z]=f();$("g_dari").value=a;$("g_sampai").value=z;mark("gQuick",btn);lihatRentang()}));
+  ["g_dari","g_sampai"].forEach(id=>$(id).addEventListener("change",()=>mark("gQuick",null)));
+})();
+
+function pdfRentang(j,judul,namaFile){
+  const items=j.items||[],tot=items.reduce((a,i)=>a+i.jumlah,0),kat=perKategori(items);
+  pdfLap(judul,cetak(),
+    [["Periode",tglId(j.dari)+" – "+tglId(j.sampai)],["Total saldo masuk",rp(j.masuk)],["Pengeluaran periode ini",rp(tot)],["Jumlah transaksi",String(items.length)],["SISA SALDO",rp(j.saldo)]],
+    ["Tanggal","Deskripsi","Kategori","Vendor","Metode","Oleh","Jumlah"],
+    items.length?items.map(i=>[tglId(i.tanggal),i.deskripsi||"",i.kategori||"",i.vendor||"",i.metode||"",i.oleh||"",rp(i.jumlah)]):[["Tidak ada pengeluaran pada periode ini","","","","","",""]],
+    ["TOTAL","","","","","",rp(tot)],["center",null,null,null,null,null,"right"],namaFile,
+    {judul:"Ringkasan per kategori",kolom:["Kategori","Transaksi","Total","%"],
+     baris:kat.map(k=>[k.kategori,String(k.jumlah),rp(k.total),(tot?Math.round(k.total/tot*100):0)+"%"]),
+     foot:["TOTAL",String(items.length),rp(tot),"100%"],align:[null,"center","right","center"]});
+}
+$("pdf3").onclick=()=>{const j=LASTR.b;if(!j){say("b_msg","Muat rincian bulan dulu (klik Lihat).","bad");return}
+  pdfRentang(j,"Rekap Bulanan "+bulanId(j.dari.slice(0,7)),"Rekap-Bulanan-"+j.dari.slice(0,7)+".pdf")};
+$("pdf4").onclick=()=>{const j=LASTR.g;if(!j){say("g_msg","Klik Tampilkan dulu.","bad");return}
+  pdfRentang(j,"Rekap Pengeluaran","Rekap-"+j.dari+"_sd_"+j.sampai+".pdf")};
 
 // Foto nota
 function toBase64Jpeg(file){return new Promise((ok,no)=>{
